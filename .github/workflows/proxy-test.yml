@@ -1,0 +1,16 @@
+name: proxy-test
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Test public proxies
+        run: |
+          curl -sL https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt -o http.txt
+          curl -sL https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt -o socks5.txt
+          echo "== HTTP working =="
+          head -150 http.txt | xargs -P 30 -I{} sh -c 'r=$(curl -s -x http://{} --connect-timeout 4 -m 8 https://api.ipify.org 2>/dev/null); [ -n "$r" ] && echo "HTTP {} -> $r"' | head -15
+          echo "== SOCKS5 working =="
+          head -150 socks5.txt | xargs -P 30 -I{} sh -c 'r=$(curl -s --socks5-hostname {} --connect-timeout 4 -m 8 https://api.ipify.org 2>/dev/null); [ -n "$r" ] && echo "SOCKS5 {} -> $r"' | head -15
+          echo DONE
